@@ -401,6 +401,14 @@ class TestSeriesDatetimeValues:
         with tm.external_error_raised(ValueError):
             getattr(df1.date.dt, method)("h", ambiguous="raise")
 
+    @pytest.mark.parametrize("method", ["ceil", "round", "floor"])
+    def test_dt_round_tz_invalid_ambiguous(self, method):
+        # GH#72530
+        ser = pd.Series([pd.Timestamp("2017-07-01", tz="Europe/Madrid")])
+        msg = "The ambiguous argument must be one of 'raise', 'NaT', 'infer', a bool"
+        with pytest.raises(ValueError, match=msg):
+            getattr(ser.dt, method)("h", ambiguous="nat")
+
     @pytest.mark.parametrize(
         "method, ts_str, freq",
         [

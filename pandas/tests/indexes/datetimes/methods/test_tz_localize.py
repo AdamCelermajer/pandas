@@ -352,6 +352,24 @@ class TestTZLocalize:
         # right is datetime64[ns, tzfile('/usr/share/zoneinfo/America/New_York')]
         tm.assert_numpy_array_equal(di_test.asi8, localized.asi8)
 
+    @pytest.mark.parametrize("ambiguous", ["nat", "infer_dst", None, 1, pd.NA])
+    @pytest.mark.parametrize("values", [[], ["2011-07-01"], ["2011-11-06 01:30"]])
+    def test_dti_tz_localize_invalid_ambiguous(self, values, ambiguous):
+        # GH#72530
+        dti = pd.DatetimeIndex(values)
+        msg = "The ambiguous argument must be one of 'raise', 'NaT', 'infer', a bool"
+        with pytest.raises(ValueError, match=msg):
+            dti.tz_localize("America/New_York", ambiguous=ambiguous)
+
+    @pytest.mark.parametrize("ambiguous", [np.True_, np.False_])
+    @pytest.mark.parametrize("value", ["2011-07-01", "2011-11-06 01:30"])
+    def test_dti_tz_localize_ambiguous_numpy_bool(self, tz, value, ambiguous):
+        # GH#72530
+        dti = pd.DatetimeIndex([value])
+        result = dti.tz_localize(tz, ambiguous=ambiguous)
+        expected = dti.tz_localize(tz, ambiguous=bool(ambiguous))
+        tm.assert_index_equal(result, expected)
+
     def test_dti_tz_localize_ambiguous_flags(self, tz, unit):
         # November 6, 2011, fall back, repeat 2 AM hour
 

@@ -1091,6 +1091,18 @@ default 'raise'
         1   2015-03-29 03:30:00+02:00
         dtype: datetime64[ns, Europe/Warsaw]
         """  # noqa: E501
+        if lib.is_bool(ambiguous):
+            # tz_localize_to_utc only recognizes Python bool scalars.
+            ambiguous = bool(ambiguous)
+        elif not (
+            (isinstance(ambiguous, str) and ambiguous in ("raise", "NaT", "infer"))
+            or lib.is_list_like(ambiguous)
+        ):
+            raise ValueError(
+                "The ambiguous argument must be one of 'raise', 'NaT', 'infer', "
+                f"a bool or a bool array, got {ambiguous!r}"
+            )
+
         nonexistent_options = ("raise", "NaT", "shift_forward", "shift_backward")
         if nonexistent not in nonexistent_options and not isinstance(
             nonexistent, timedelta
